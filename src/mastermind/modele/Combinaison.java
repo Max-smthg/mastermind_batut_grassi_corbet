@@ -4,10 +4,12 @@
  */
 package mastermind.modele;
 
+import java.util.ArrayList;
+
 /**
  *
  * @author root
  */
 public class Combinaison {
-    
+    private ArrayList<Combinaison> Code = new ArrayList<>();
 }
