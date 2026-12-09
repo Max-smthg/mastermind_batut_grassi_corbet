@@ -44,6 +44,6 @@ public class Verification {
         
         System.out.println("Proposition : " + essai.getProposition().getCode());
         System.out.println("Bien places : " + essai.getResultat().getBienPlaces());
-        System.out.println("Mal places : " + essai.getResultat().getMalPlaces());     
+        System.out.println("Mal places : " + essai.getResultat().getMalPlaces());    
     }
 }
