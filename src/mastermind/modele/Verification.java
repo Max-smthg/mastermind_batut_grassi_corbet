@@ -1,6 +1,7 @@
 package mastermind.modele;
 
 import java.util.Random;
+import java.util.ArrayList;
 
 public class Verification {
 
@@ -36,7 +37,13 @@ public class Verification {
         System.out.println(c1.getCode().equals(c2.getCode()));   // true
         System.out.println(Combinaison.estValide(c1.getCode())); // true
         
+        Combinaison secret = new Combinaison("RBRV");
+        Combinaison proposition = new Combinaison("BRRR");
+        Resultat resultat = Evaluateur.evaluer(secret, proposition);
+        Essai essai = new Essai(proposition, resultat);
         
-        
+        System.out.println("Proposition : " + essai.getProposition().getCode());
+        System.out.println("Bien places : " + essai.getResultat().getBienPlaces());
+        System.out.println("Mal places : " + essai.getResultat().getMalPlaces());     
     }
 }
