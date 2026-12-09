@@ -35,5 +35,8 @@ public class Verification {
         Combinaison c2 = Combinaison.tirer(r2);
         System.out.println(c1.getCode().equals(c2.getCode()));   // true
         System.out.println(Combinaison.estValide(c1.getCode())); // true
+        
+        
+        
     }
 }
