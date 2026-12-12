@@ -24,9 +24,6 @@ public class Evaluateur {
         for (int c = 0; c < resteSecret.length; c++) {
             malPlaces += Math.min(resteSecret[c], resteProposition[c]);
         }
-        System.out.println(bienPlaces);
-        System.out.println(java.util.Arrays.toString(resteSecret));
-        System.out.println(java.util.Arrays.toString(resteProposition));
         
         return new Resultat(bienPlaces, malPlaces);
         
