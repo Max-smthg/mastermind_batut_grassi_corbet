@@ -17,8 +17,8 @@ case "V": return new Color(40, 200, 89);
 case "J": return new Color(255, 219, 114);
 case "O": return new Color(255, 170, 0);
 case "M": return new Color(114, 78, 135);
-case "W": return new Color(255,255,255);
-case "P": return new Color(255,175,175);
+//case "W": return new Color(240,240,240);
+//case "P": return new Color(255,175,175);
 default: return Color.WHITE;
 }
 }
