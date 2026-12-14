@@ -37,7 +37,7 @@ public class FenetreJeu extends javax.swing.JFrame {
             apercu[i] = new PionGraphique();
             zoneBrouillon.add(apercu[i]);
         }
-        zoneCouleurs.setLayout(new GridLayout(2, 3, 3, 3));
+        zoneCouleurs.setLayout(new GridLayout(2, 4, 3, 3));
         for (int i = 0; i < boutonsCouleur.length; i++) {
             final String code = String.valueOf(Combinaison.COULEURS.charAt(i));
             JButton bouton = new JButton(code);
@@ -95,13 +95,6 @@ public class FenetreJeu extends javax.swing.JFrame {
         actualiser();
     }
 
-    private void valider() {
-        if (partie.proposer(brouillon.toString())) {
-            brouillon.setLength(0);
-        }
-        actualiser();
-    }
-
     private void nouvellePartie() {
         Combinaison secret = demonstration ? new Combinaison("RBRV")
                 : Combinaison.tirer(new java.util.Random());
@@ -121,9 +114,103 @@ public class FenetreJeu extends javax.swing.JFrame {
         this.demonstration = demonstration;
         initComponents();
         construireComposants();
+        installerRaccourcis(); 
         nouvellePartie();
         pack();
         setLocationRelativeTo(null);
+    }
+
+    private void afficherRegles() {
+        String texte = "<html><body style='width: 300px'>"
+                + "<b>Comment lire la réponse</b><br><br>"
+                + "<b>BP</b> (bien placés) : un pion a la bonne couleur "
+                + "à la bonne position.<br>"
+                + "<b>MP</b> (mal placés) : un pion a une couleur présente "
+                + "dans le secret, mais à une autre position. "
+                + "Chaque pion du secret ne compte qu'une fois.<br><br>"
+                + "<b>Exemple</b> : secret R B R V, proposition B R R R.<br>"
+                + "Le R en position 3 est bien placé. Le B et un seul des "
+                + "autres R sont mal placés. Réponse : <b>1 BP, 2 MP</b>.<br><br>"
+                + "<b>Raccourcis</b> : touches R, B, V, J, O, M pour ajouter un pion, "
+                + "Retour arrière pour retirer, Entrée pour valider, F1 pour cette aide."
+                + "</body></html>";
+        JOptionPane.showMessageDialog(this, texte, "Aide",
+                JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void valider() {
+        boolean accepte = partie.proposer(brouillon.toString());
+        if (accepte) {
+            brouillon.setLength(0);
+        }
+        actualiser();
+        if (accepte && partie.estTerminee()) {
+            annoncerFin();
+        }
+    }
+
+    private void annoncerFin() {
+        final String message;
+        final String titre;
+        if ("gagnee".equals(partie.getEtat())) {
+            titre = "Victoire";
+            message = "Bravo ! Secret trouvé en " + partie.getNombreEssais()
+                    + " essai(s).\nSecret : " + partie.getSecretRevele();
+        } else {
+            titre = "Perdu";
+            message = "Les " + Partie.MAX_ESSAIS + " essais sont épuisés.\n"
+                    + "Le secret était : " + partie.getSecretRevele();
+        }
+        SwingUtilities.invokeLater(()
+                -> JOptionPane.showMessageDialog(this, message, titre,
+                        JOptionPane.INFORMATION_MESSAGE));
+    }
+
+    private void installerRaccourcis() {
+        InputMap touches = getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        ActionMap actions = getRootPane().getActionMap();
+
+        // R, B, V, J, O, M : ajouter un pion
+        for (int i = 0; i < Combinaison.COULEURS.length(); i++) {
+            final String code = String.valueOf(Combinaison.COULEURS.charAt(i));
+            int touche = java.awt.event.KeyEvent.getExtendedKeyCodeForChar(code.charAt(0));
+            touches.put(KeyStroke.getKeyStroke(touche, 0), "ajouter" + code);
+            actions.put("ajouter" + code, new AbstractAction() {
+                @Override
+                public void actionPerformed(java.awt.event.ActionEvent e) {
+                    ajouter(code);
+                }
+            });
+        }
+
+        // Retour arrière : retirer le dernier pion
+        touches.put(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_BACK_SPACE, 0), "retirer");
+        actions.put("retirer", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                retirer();
+            }
+        });
+
+        // Entrée : valider (seulement si le bouton Valider est actif)
+        touches.put(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_ENTER, 0), "valider");
+        actions.put("valider", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                if (btnValider.isEnabled()) {
+                    valider();
+                }
+            }
+        });
+
+        // F1 : aide
+        touches.put(KeyStroke.getKeyStroke(java.awt.event.KeyEvent.VK_F1, 0), "aide");
+        actions.put("aide", new AbstractAction() {
+            @Override
+            public void actionPerformed(java.awt.event.ActionEvent e) {
+                afficherRegles();
+            }
+        });
     }
 
     /**
@@ -145,9 +232,14 @@ public class FenetreJeu extends javax.swing.JFrame {
         btnRetirer = new javax.swing.JButton();
         btnValider = new javax.swing.JButton();
         btnRejouer = new javax.swing.JButton();
+        Regles = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Mastermind");
+        setBackground(new java.awt.Color(255, 255, 255));
+
+        zonePlateau.setBackground(new java.awt.Color(0, 0, 0));
+        zonePlateau.setBorder(new javax.swing.border.LineBorder(new java.awt.Color(0, 0, 0), 2, true));
 
         javax.swing.GroupLayout zonePlateauLayout = new javax.swing.GroupLayout(zonePlateau);
         zonePlateau.setLayout(zonePlateauLayout);
@@ -160,6 +252,8 @@ public class FenetreJeu extends javax.swing.JFrame {
             .addGap(0, 450, Short.MAX_VALUE)
         );
 
+        zoneCouleurs.setBackground(new java.awt.Color(204, 204, 204));
+
         javax.swing.GroupLayout zoneCouleursLayout = new javax.swing.GroupLayout(zoneCouleurs);
         zoneCouleurs.setLayout(zoneCouleursLayout);
         zoneCouleursLayout.setHorizontalGroup(
@@ -168,7 +262,7 @@ public class FenetreJeu extends javax.swing.JFrame {
         );
         zoneCouleursLayout.setVerticalGroup(
             zoneCouleursLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 80, Short.MAX_VALUE)
+            .addGap(0, 0, Short.MAX_VALUE)
         );
 
         javax.swing.GroupLayout zoneBrouillonLayout = new javax.swing.GroupLayout(zoneBrouillon);
@@ -199,6 +293,9 @@ public class FenetreJeu extends javax.swing.JFrame {
         btnRejouer.setText("Rejouer");
         btnRejouer.addActionListener(this::btnRejouerActionPerformed);
 
+        Regles.setText("Règles");
+        Regles.addActionListener(this::ReglesActionPerformed);
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -214,26 +311,32 @@ public class FenetreJeu extends javax.swing.JFrame {
                                     .addComponent(zoneCouleurs, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                     .addComponent(zoneBrouillon, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
                             .addGroup(layout.createSequentialGroup()
-                                .addGap(97, 97, 97)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                .addGap(124, 124, 124)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(lblSecret, javax.swing.GroupLayout.PREFERRED_SIZE, 138, javax.swing.GroupLayout.PREFERRED_SIZE)
                                     .addComponent(jLabel1)
-                                    .addComponent(lblSecret, javax.swing.GroupLayout.DEFAULT_SIZE, 138, Short.MAX_VALUE)
-                                    .addComponent(lblEtat, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))))
+                                    .addComponent(lblEtat, javax.swing.GroupLayout.PREFERRED_SIZE, 138, javax.swing.GroupLayout.PREFERRED_SIZE))))
                         .addGap(0, 0, Short.MAX_VALUE))
                     .addGroup(layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addGroup(layout.createSequentialGroup()
-                                .addGap(99, 99, 99)
-                                .addComponent(jLabel2))
-                            .addGroup(layout.createSequentialGroup()
-                                .addGap(18, 18, 18)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(btnRejouer)
                                     .addGroup(layout.createSequentialGroup()
                                         .addComponent(btnRetirer)
-                                        .addGap(59, 59, 59)
-                                        .addComponent(btnValider)))))
-                        .addContainerGap(21, Short.MAX_VALUE))))
+                                        .addGap(31, 31, 31)
+                                        .addComponent(btnValider)))
+                                .addContainerGap())
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addGap(0, 105, Short.MAX_VALUE)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                        .addComponent(jLabel2)
+                                        .addGap(117, 117, 117))
+                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                        .addComponent(Regles)
+                                        .addContainerGap())))))))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -241,14 +344,16 @@ public class FenetreJeu extends javax.swing.JFrame {
                 .addComponent(zonePlateau, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(0, 0, Short.MAX_VALUE))
             .addGroup(layout.createSequentialGroup()
-                .addGap(26, 26, 26)
+                .addContainerGap()
+                .addComponent(Regles)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblEtat)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(lblSecret)
                 .addGap(58, 58, 58)
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(zoneCouleurs, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(zoneCouleurs, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(22, 22, 22)
                 .addComponent(jLabel2)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
@@ -265,6 +370,7 @@ public class FenetreJeu extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
+
     private void btnRetirerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRetirerActionPerformed
         retirer();
     }//GEN-LAST:event_btnRetirerActionPerformed
@@ -276,6 +382,11 @@ public class FenetreJeu extends javax.swing.JFrame {
     private void btnRejouerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejouerActionPerformed
         nouvellePartie();
     }//GEN-LAST:event_btnRejouerActionPerformed
+
+    private void ReglesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ReglesActionPerformed
+        afficherRegles();
+
+    }//GEN-LAST:event_ReglesActionPerformed
 
     /**
      * @param args the command line arguments
@@ -303,6 +414,7 @@ public class FenetreJeu extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton Regles;
     private javax.swing.JButton btnRejouer;
     private javax.swing.JButton btnRetirer;
     private javax.swing.JButton btnValider;
