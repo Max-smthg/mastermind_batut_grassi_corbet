@@ -1,15 +1,16 @@
 package mastermind.ihm;
 
-/**
- *
- * @author PC
- */
 public class MainGraphique {
 
     public static void main(String[] args) {
+        boolean demo = false;
+        for (String arg : args) {
+            if (arg.equals("-demo") || arg.equals("--demo") || arg.equals("–demo")) {
+                demo = true;
+            }
+        }
+        final boolean demoFinal = demo;
         javax.swing.SwingUtilities.invokeLater(
-                () -> new FenetreJeu(false).setVisible(true));
-        boolean demo = args.length > 0 && "–demo".equals(args[0]);
+                () -> new FenetreJeu(demoFinal).setVisible(true));
     }
-
 }
