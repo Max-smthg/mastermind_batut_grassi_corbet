@@ -3,22 +3,90 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package mastermind.ihm;
+
 import javax.swing.*;
 import java.awt.GridLayout;
 import mastermind.modele.*;
+
 /**
  *
  * @author PC
  */
 public class FenetreJeu extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FenetreJeu.class.getName());
 
+    private Partie partie;
+    private final StringBuilder brouillon = new StringBuilder();
+    private final LigneGraphique[] lignes = new LigneGraphique[Partie.MAX_ESSAIS];
+    private final PionGraphique[] apercu = new PionGraphique[4];
+    private final JButton[] boutonsCouleur = new JButton[Combinaison.COULEURS.length()];
+
+    private void construireComposants() {
+        zonePlateau.setLayout(new GridLayout(lignes.length + 1, 1, 0, 3));
+        JPanel entete = new JPanel(new GridLayout(1, 7, 4, 0));
+        for (String titre : new String[]{"Essai", "P1", "P2", "P3", "P4", "BP", "MP"}) {
+            entete.add(new JLabel(titre, SwingConstants.CENTER));
+        }
+        zonePlateau.add(entete);
+        for (int i = 0; i < lignes.length; i++) {
+            lignes[i] = new LigneGraphique(i + 1);
+            zonePlateau.add(lignes[i]);
+        }
+        zoneBrouillon.setLayout(new GridLayout(1, 4, 3, 0));
+        for (int i = 0; i < apercu.length; i++) {
+            apercu[i] = new PionGraphique();
+            zoneBrouillon.add(apercu[i]);
+        }
+        zoneCouleurs.setLayout(new GridLayout(2, 3, 3, 3));
+        for (int i = 0; i < boutonsCouleur.length; i++) {
+            final String code = String.valueOf(Combinaison.COULEURS.charAt(i));
+            JButton bouton = new JButton(code);
+            bouton.setBackground(PionGraphique.fond(code));
+            bouton.setForeground(PionGraphique.encre(code));
+            bouton.setOpaque(true);
+            bouton.addActionListener(e -> ajouter(code));
+            boutonsCouleur[i] = bouton;
+            zoneCouleurs.add(bouton);
+        }
+    }
+
+    private void ajouter(String code) {
+    }
+
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FenetreJeu.class.getName());
+    
+    private void actualiser() {
+int n = partie.getNombreEssais();
+boolean fini = partie.estTerminee();
+for (int i = 0; i < lignes.length; i++) {
+lignes[i].afficher(i < n ? partie.getEssai(i) : null);
+}
+for (int i = 0; i < apercu.length; i++) {
+String code = i < brouillon.length()
+? brouillon.substring(i, i + 1) : "";
+apercu[i].afficher(code);
+}
+for (JButton bouton : boutonsCouleur)
+bouton.setEnabled(!fini && brouillon.length() < 4);
+btnRetirer.setEnabled(!fini && brouillon.length() > 0);
+btnValider.setEnabled(!fini && brouillon.length() == 4);
+btnRejouer.setEnabled(fini);
+lblSecret.setText("Secret : " + partie.getSecretRevele());
+if (!fini)
+lblEtat.setText("Essai " + (n + 1) + " sur " + Partie.MAX_ESSAIS);
+else if ("gagnee".equals(partie.getEtat()))
+lblEtat.setText("Victoire en " + n + " essai(s)");
+else
+lblEtat.setText("Perdu en " + n + " essais");
+}
     /**
      * Creates new form FenetreJeu
      */
     public FenetreJeu() {
         initComponents();
+        construireComposants();
+        partie = new Partie(new Combinaison("RBRV"));
+        actualiser();
+        pack();
     }
 
     /**
@@ -161,41 +229,41 @@ public class FenetreJeu extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnRetirerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRetirerActionPerformed
-        retirer();
+        //retirer();
     }//GEN-LAST:event_btnRetirerActionPerformed
 
     private void btnValiderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnValiderActionPerformed
-       valider();
+        //valider();
     }//GEN-LAST:event_btnValiderActionPerformed
 
     private void btnRejouerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejouerActionPerformed
-        nouvellePartie();
+        //nouvellePartie();
     }//GEN-LAST:event_btnRejouerActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-    public static void main(String args[]) {
-        /* Set the Nimbus look and feel */
-        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+        /**
+         * @param args the command line arguments
          */
-        try {
-            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-                if ("Nimbus".equals(info.getName())) {
-                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-                    break;
+        public static void main(String args[]) {
+            /* Set the Nimbus look and feel */
+            //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
+            /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
+         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
+             */
+            try {
+                for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
+                    if ("Nimbus".equals(info.getName())) {
+                        javax.swing.UIManager.setLookAndFeel(info.getClassName());
+                        break;
+                    }
                 }
+            } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
+                logger.log(java.util.logging.Level.SEVERE, null, ex);
             }
-        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-            logger.log(java.util.logging.Level.SEVERE, null, ex);
-        }
-        //</editor-fold>
+            //</editor-fold>
 
-        /* Create and display the form */
-        java.awt.EventQueue.invokeLater(() -> new FenetreJeu().setVisible(true));
-    }
+            /* Create and display the form */
+            java.awt.EventQueue.invokeLater(() -> new FenetreJeu().setVisible(true));
+        }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnRejouer;
