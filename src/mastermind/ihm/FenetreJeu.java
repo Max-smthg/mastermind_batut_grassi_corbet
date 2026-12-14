@@ -3,17 +3,19 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
  */
 package mastermind.ihm;
+
 import javax.swing.*;
 import java.awt.GridLayout;
 import mastermind.modele.*;
+
 /**
  *
  * @author PC
  */
 public class FenetreJeu extends javax.swing.JFrame {
-    
-    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FenetreJeu.class.getName());
 
+    private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(FenetreJeu.class.getName());
+    
     /**
      * Creates new form FenetreJeu
      */
@@ -161,15 +163,15 @@ public class FenetreJeu extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnRetirerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRetirerActionPerformed
-        retirer();
+        
     }//GEN-LAST:event_btnRetirerActionPerformed
 
     private void btnValiderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnValiderActionPerformed
-       valider();
+      
     }//GEN-LAST:event_btnValiderActionPerformed
 
     private void btnRejouerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejouerActionPerformed
-        nouvellePartie();
+     
     }//GEN-LAST:event_btnRejouerActionPerformed
 
     /**
