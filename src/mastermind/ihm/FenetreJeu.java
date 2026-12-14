@@ -370,7 +370,7 @@ public class FenetreJeu extends javax.swing.JFrame {
 
 
     private void btnRetirerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRetirerActionPerformed
-        retirer();
+        //retirer();
     }//GEN-LAST:event_btnRetirerActionPerformed
 
     private void btnValiderActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnValiderActionPerformed
@@ -378,7 +378,7 @@ public class FenetreJeu extends javax.swing.JFrame {
     }//GEN-LAST:event_btnValiderActionPerformed
 
     private void btnRejouerActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnRejouerActionPerformed
-        nouvellePartie();
+        //nouvellePartie();
     }//GEN-LAST:event_btnRejouerActionPerformed
 
     private void ReglesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ReglesActionPerformed
